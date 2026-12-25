@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="app.title">Xiaomi Earbuds</title>
     <script type="module" src="/src/main.ts" defer></script>
+    <script type="module" src="/src/glass-mount.tsx"></script>
   </head>
 
   <body>
@@ -17,11 +18,18 @@
           <span id="subtitle-text" class="subtitle" data-i18n="app.subtitle">Manage your earphones</span>
         </div>
         <div class="header-actions">
-          <button id="scan-btn" class="icon-btn" title="Add a device" data-i18n-title="action.addDevice">
+          <button id="scan-btn" class="icon-btn glass-proxy-source" title="Add a device" data-i18n-title="action.addDevice">
             <i data-lucide="plus"></i>
           </button>
+          <div data-glass-mount="header-actions"></div>
         </div>
       </header>
+
+      <section class="glass-demo-panel" aria-label="Liquid Glass 演示">
+        <div class="glass-demo-blob glass-demo-blob-a" aria-hidden="true"></div>
+        <div class="glass-demo-blob glass-demo-blob-b" aria-hidden="true"></div>
+        <div data-glass-mount="demo-card"></div>
+      </section>
 
       <div id="update-banner" class="update-banner hidden" aria-live="polite">
         <span class="update-banner-icon"><i data-lucide="download"></i></span>
@@ -91,7 +99,7 @@
             <!-- Noise control -->
             <section class="card anc-card">
               <div class="card-title" data-i18n="anc.title">Noise control</div>
-              <div class="anc-row">
+              <div class="anc-row glass-proxy-source" aria-hidden="true">
                 <button class="anc-btn" data-mode="0">
                   <span class="anc-circle"><i data-lucide="ear-off"></i></span>
                   <span class="anc-label" data-i18n="anc.off">Off</span>
@@ -105,6 +113,7 @@
                   <span class="anc-label" data-i18n="anc.transparency">Transparency</span>
                 </button>
               </div>
+              <div data-glass-mount="anc-tabs"></div>
             </section>
 
             <!-- Settings list -->
