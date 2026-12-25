@@ -58,10 +58,6 @@
   display: none;
 }
 
-.range-glass-mount {
-  width: 100%;
-}
-
 .language-glass-mount {
   flex: 1;
   min-width: 0;
@@ -78,4 +74,40 @@
 
 .device-connect-glass {
   flex-shrink: 0;
+}
+
+.app #strength-card {
+  display: none !important;
+}
+
+.anc-strength-panel {
+  margin-top: 10px;
+  padding-top: 8px;
+  transform: translateY(-8px);
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.anc-strength-panel.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.anc-strength-shell {
+  overflow: visible;
+  transition:
+    height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
+}
+
+.anc-strength-shell.is-expanded {
+  pointer-events: auto;
+}
+
+.anc-strength-shell:not(.is-expanded) {
+  pointer-events: none;
 }

@@ -164,6 +164,200 @@ function AncTabsGlassMount() {
   );
 }
 
+function AncStrengthPanel() {
+  const [mode, setMode] = useState<string>("0");
+  const [shownMode, setShownMode] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [contentHeight, setContentHeight] = useState(0);
+  const [contentVisible, setContentVisible] = useState(false);
+  const [labels, setLabels] = useState({ anc: "降噪强度", transparency: "通透强度" });
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const syncMode = () => {
+      const active = document.querySelector<HTMLElement>(".anc-btn[data-mode].active");
+      const next = active?.dataset.mode ?? "0";
+      setMode((prev) => (prev === next ? prev : next));
+      const ancLabel = document.querySelector('[data-i18n="effects.strengthAnc"]')?.textContent;
+      const trLabel = document.querySelector('[data-i18n="effects.strengthTransparency"]')?.textContent;
+      setLabels({
+        anc: ancLabel || (document.documentElement.lang === "zh-CN" ? "降噪强度" : "Noise cancelling"),
+        transparency: trLabel || (document.documentElement.lang === "zh-CN" ? "通透强度" : "Transparency"),
+      });
+    };
+    syncMode();
+    const observer = new MutationObserver(syncMode);
+    document.querySelectorAll(".anc-btn[data-mode]").forEach((btn) => {
+      observer.observe(btn, { attributes: true, attributeFilter: ["class"] });
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
+    if (mode === "1" || mode === "2") {
+      if (shownMode === null) {
+        setShownMode(mode);
+        return;
+      }
+      if (shownMode !== mode) {
+        setContentVisible(false);
+        timerRef.current = window.setTimeout(() => {
+          setShownMode(mode);
+          timerRef.current = window.setTimeout(() => {
+            setContentVisible(true);
+            timerRef.current = null;
+          }, 40);
+        }, 170);
+      } else {
+        setExpanded(true);
+        setContentVisible(true);
+      }
+      return;
+    }
+
+    if (shownMode !== null) {
+      setContentVisible(false);
+      setExpanded(false);
+      timerRef.current = window.setTimeout(() => {
+        setShownMode(null);
+        timerRef.current = null;
+      }, 340);
+    }
+  }, [mode, shownMode]);
+
+  useEffect(() => {
+    if (shownMode !== null && contentHeight > 0 && !expanded) {
+      const raf = window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          setExpanded(true);
+          setContentVisible(true);
+        });
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+  }, [contentHeight, expanded, shownMode]);
+
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    const measure = () => setContentHeight(el.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
+  return (
+    <div
+      className={`anc-strength-shell ${expanded ? "is-expanded" : ""}`}
+      style={{
+        height: expanded ? contentHeight : 0,
+        opacity: expanded ? 1 : 0,
+      }}
+    >
+      <div ref={innerRef} className={`glass-scope anc-strength-panel w-full ${contentVisible ? "is-visible" : ""}`}>
+        {shownMode !== null && (
+          <StrengthSliderControl
+            inputId={shownMode === "1" ? "strength-anc" : "strength-transparency"}
+            label={shownMode === "1" ? labels.anc : labels.transparency}
+            field={shownMode === "1" ? "effect_strength_anc" : "effect_strength_transparency"}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function StrengthSliderControl({
+  inputId,
+  label,
+  field,
+}: {
+  inputId: string;
+  label: string;
+  field: "effect_strength_anc" | "effect_strength_transparency";
+}) {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    const input = document.getElementById(inputId) as HTMLInputElement | null;
+    const sync = (next: number) => {
+      const snapped = Math.min(3, Math.max(0, Math.round(next)));
+      setValue((prev) => (prev === snapped ? prev : snapped));
+      if (input && Number(input.value) !== snapped) input.value = String(snapped);
+    };
+    const syncFromDom = () => {
+      const el = document.getElementById(inputId) as HTMLInputElement | null;
+      if (el && document.getElementById("strength-card") && getComputedStyle(document.getElementById("strength-card")!).display !== "none") {
+        sync(Number(el.value));
+      }
+    };
+    syncFromDom();
+    const unlisten = listen<{
+      event: string;
+      state?: { effect_strength_anc: number | null; effect_strength_transparency: number | null };
+    }>("buds-event", (ev) => {
+      if (ev.payload.event !== "state_updated") return;
+      const next = ev.payload.state?.[field];
+      if (next !== null && next !== undefined) sync(next);
+    });
+    return () => {
+      void unlisten.then((fn) => fn());
+    };
+  }, [field, inputId]);
+
+  const setStrength = (next: number) => {
+    const input = document.getElementById(inputId) as HTMLInputElement | null;
+    const snapped = Math.min(3, Math.max(0, Math.round(next)));
+    setValue(snapped);
+    if (input) {
+      input.value = String(snapped);
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  };
+
+  return (
+    <div className="w-full">
+      <div className="mb-1 flex items-center justify-between text-[12px] font-semibold text-neutral-700">
+        <span>{label}</span>
+        <span className="text-sky-600">{value} / 3</span>
+      </div>
+      <RangeSlider
+        value={value}
+        min={0}
+        max={3}
+        step={1}
+        size="md"
+        label=""
+        showValue={false}
+        restFrost={1}
+        onChange={setStrength}
+      />
+      <div className="mt-0.5 flex items-center justify-between px-1 text-[11px] font-medium text-neutral-400">
+        {[0, 1, 2, 3].map((tick) => (
+          <span key={tick} className={value === tick ? "font-bold text-sky-600" : ""}>
+            {tick}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function mountPoint(name: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-glass-mount="${name}"]`);
 }
@@ -182,6 +376,15 @@ if (ancPoint) {
   createRoot(ancPoint).render(
     <StrictMode>
       <AncTabsGlassMount />
+    </StrictMode>,
+  );
+}
+
+const ancStrengthPoint = mountPoint("anc-strength");
+if (ancStrengthPoint) {
+  createRoot(ancStrengthPoint).render(
+    <StrictMode>
+      <AncStrengthPanel />
     </StrictMode>,
   );
 }
@@ -620,57 +823,6 @@ function LanguageSelectGlassMount() {
   );
 }
 
-function HorizontalRangeGlassMount({ inputId, compact = false }: { inputId: string; compact?: boolean }) {
-  const [snapshot, setSnapshot] = useState({ value: 0, disabled: false });
-
-  useEffect(() => {
-    const input = document.getElementById(inputId) as HTMLInputElement | null;
-    if (!input) return;
-    const sync = () => {
-      setSnapshot((prev) => {
-        const value = Number(input.value || 0);
-        return prev.value === value && prev.disabled === input.disabled ? prev : { value, disabled: input.disabled };
-      });
-    };
-    sync();
-    input.addEventListener("input", sync);
-    input.addEventListener("change", sync);
-    const observer = new MutationObserver(sync);
-    observer.observe(input, { attributes: true, attributeFilter: ["disabled", "value"] });
-    const timer = window.setInterval(sync, 800);
-    return () => {
-      input.removeEventListener("input", sync);
-      input.removeEventListener("change", sync);
-      observer.disconnect();
-      window.clearInterval(timer);
-    };
-  }, [inputId]);
-
-  const input = document.getElementById(inputId) as HTMLInputElement | null;
-  if (!input) return null;
-
-  return (
-    <div className={`glass-scope w-full ${compact ? "eq-slider-glass" : ""}`}>
-      <RangeSlider
-        value={snapshot.value}
-        min={Number(input.min || 0)}
-        max={Number(input.max || 100)}
-        step={Number(input.step || 1)}
-        size={compact ? "sm" : "md"}
-        label={compact ? "" : undefined}
-        showValue={false}
-        restFrost={0}
-        onChange={(next) => {
-          if (input.disabled) return;
-          input.value = String(next);
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-          input.dispatchEvent(new Event("change", { bubbles: true }));
-        }}
-      />
-    </div>
-  );
-}
-
 const EQ_BAND_HZ = [62, 125, 250, 500, 1000, 2000, 4000, 8000, 12000, 16000];
 
 function EqBandsGlassMount() {
@@ -750,8 +902,6 @@ mountStaticControl('[data-glass-mount="update-dismiss"]', <IconButtonGlassMount 
 mountStaticControl('[data-glass-mount="update-download"]', <SimpleButtonGlassMount selector="#update-download" icon={<HugeiconsIcon icon={Download01Icon} />} tinted />);
 mountStaticControl('[data-glass-mount="empty-scan-btn"]', <SimpleButtonGlassMount selector="#empty-scan-btn" icon={<HugeiconsIcon icon={Add01Icon} />} tinted />);
 mountStaticControl('[data-glass-mount="language-select"]', <LanguageSelectGlassMount />);
-mountStaticControl('[data-glass-mount="strength-anc"]', <HorizontalRangeGlassMount inputId="strength-anc" />);
-mountStaticControl('[data-glass-mount="strength-transparency"]', <HorizontalRangeGlassMount inputId="strength-transparency" />);
 
 const eqBandsPoint = mountPoint("eq-bands");
 if (eqBandsPoint) {
