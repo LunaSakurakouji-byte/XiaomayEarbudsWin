@@ -13,3 +13,25 @@
   display: flex;
   justify-content: center;
 }
+
+.app .page-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gesture-glass-mount {
+  flex: 1;
+  min-width: 0;
+}
+
+.app .gesture-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.glass-effect-switch[data-disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}

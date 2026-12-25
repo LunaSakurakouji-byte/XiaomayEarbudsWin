@@ -163,9 +163,10 @@
       <!-- ================ Page: Equalizer ===================== -->
       <main id="view-eq" class="page hidden">
         <div class="page-head">
-          <button class="icon-btn back-btn" data-nav="main" title="Back" data-i18n-title="action.back">
+          <button class="icon-btn back-btn glass-proxy-source" data-nav="main" title="Back" data-i18n-title="action.back">
             <i data-lucide="arrow-left"></i>
           </button>
+          <div data-glass-mount="back-eq"></div>
           <div>
             <h2 data-i18n="eq.title">Equalizer</h2>
             <span class="page-sub" data-i18n="eq.sub">Sound shaping, applied on the buds</span>
@@ -175,7 +176,7 @@
         <div class="eq-layout">
           <section class="card eq-page-card">
             <div class="card-title" data-i18n="eq.presets">Presets</div>
-            <div class="eq-presets eq-presets-page">
+            <div class="eq-presets eq-presets-page glass-proxy-source">
               <button class="chip" data-preset="21" data-i18n="eq.preset.21">Balanced</button>
               <button class="chip" data-preset="6" data-i18n="eq.preset.6">Treble</button>
               <button class="chip" data-preset="5" data-i18n="eq.preset.5">Bass</button>
@@ -183,6 +184,7 @@
               <button class="chip" data-preset="7" data-i18n="eq.preset.7">Volume</button>
               <button class="chip" data-preset="10" data-i18n="eq.preset.10">Custom</button>
             </div>
+            <div data-glass-mount="eq-presets"></div>
 
             <div class="hidden" id="eq-panel">
               <div class="card-title eq-curve-title" data-i18n="eq.customCurve">Custom curve</div>
@@ -224,9 +226,10 @@
       <!-- ================ Page: Gestures ====================== -->
       <main id="view-gestures" class="page hidden">
         <div class="page-head">
-          <button class="icon-btn back-btn" data-nav="main" title="Back" data-i18n-title="action.back">
+          <button class="icon-btn back-btn glass-proxy-source" data-nav="main" title="Back" data-i18n-title="action.back">
             <i data-lucide="arrow-left"></i>
           </button>
+          <div data-glass-mount="back-gestures"></div>
           <div>
             <h2 data-i18n="gestures.title">Gestures</h2>
             <span class="page-sub" data-i18n="gestures.sub">What each tap does on each bud</span>
@@ -242,11 +245,13 @@
             <div class="gesture-pair">
               <label class="gesture-side">
                 <span class="side-dot">L</span>
-                <select class="gesture-select" data-side="left"></select>
+                <select class="gesture-select glass-proxy-source" data-side="left"></select>
+                <div data-glass-mount="gesture-left-4" class="gesture-glass-mount"></div>
               </label>
               <label class="gesture-side">
                 <span class="side-dot">R</span>
-                <select class="gesture-select" data-side="right"></select>
+                <select class="gesture-select glass-proxy-source" data-side="right"></select>
+                <div data-glass-mount="gesture-right-4" class="gesture-glass-mount"></div>
               </label>
             </div>
           </div>
@@ -259,11 +264,13 @@
             <div class="gesture-pair">
               <label class="gesture-side">
                 <span class="side-dot">L</span>
-                <select class="gesture-select" data-side="left"></select>
+                <select class="gesture-select glass-proxy-source" data-side="left"></select>
+                <div data-glass-mount="gesture-left-1" class="gesture-glass-mount"></div>
               </label>
               <label class="gesture-side">
                 <span class="side-dot">R</span>
-                <select class="gesture-select" data-side="right"></select>
+                <select class="gesture-select glass-proxy-source" data-side="right"></select>
+                <div data-glass-mount="gesture-right-1" class="gesture-glass-mount"></div>
               </label>
             </div>
           </div>
@@ -276,11 +283,13 @@
             <div class="gesture-pair">
               <label class="gesture-side">
                 <span class="side-dot">L</span>
-                <select class="gesture-select" data-side="left"></select>
+                <select class="gesture-select glass-proxy-source" data-side="left"></select>
+                <div data-glass-mount="gesture-left-2" class="gesture-glass-mount"></div>
               </label>
               <label class="gesture-side">
                 <span class="side-dot">R</span>
-                <select class="gesture-select" data-side="right"></select>
+                <select class="gesture-select glass-proxy-source" data-side="right"></select>
+                <div data-glass-mount="gesture-right-2" class="gesture-glass-mount"></div>
               </label>
             </div>
           </div>
@@ -293,11 +302,13 @@
             <div class="gesture-pair">
               <label class="gesture-side">
                 <span class="side-dot">L</span>
-                <select class="gesture-select" data-side="left"></select>
+                <select class="gesture-select glass-proxy-source" data-side="left"></select>
+                <div data-glass-mount="gesture-left-3" class="gesture-glass-mount"></div>
               </label>
               <label class="gesture-side">
                 <span class="side-dot">R</span>
-                <select class="gesture-select" data-side="right"></select>
+                <select class="gesture-select glass-proxy-source" data-side="right"></select>
+                <div data-glass-mount="gesture-right-3" class="gesture-glass-mount"></div>
               </label>
             </div>
           </div>
@@ -311,9 +322,10 @@
       <!-- ================ Page: Audio effects ================= -->
       <main id="view-effects" class="page hidden">
         <div class="page-head">
-          <button class="icon-btn back-btn" data-nav="main" title="Back" data-i18n-title="action.back">
+          <button class="icon-btn back-btn glass-proxy-source" data-nav="main" title="Back" data-i18n-title="action.back">
             <i data-lucide="arrow-left"></i>
           </button>
+          <div data-glass-mount="back-effects"></div>
           <div>
             <h2 data-i18n="effects.title">Audio effects</h2>
             <span class="page-sub" data-i18n="effects.sub">Smart features of your buds</span>
@@ -328,10 +340,11 @@
                 <div class="effect-name" data-i18n="effects.dual">Dual connection</div>
                 <div class="effect-desc" data-i18n="effects.dualDesc">Stay connected to two devices at once</div>
               </div>
-              <label class="switch">
+              <label class="switch glass-proxy-source">
                 <input type="checkbox" id="tg-double-connection" />
                 <span class="switch-slider"></span>
               </label>
+              <div data-glass-mount="effect-tg-double-connection"></div>
             </div>
           </div>
 
@@ -342,10 +355,11 @@
                 <div class="effect-name" data-i18n="effects.adaptiveSound">Adaptive sound</div>
                 <div class="effect-desc" data-i18n="effects.adaptiveSoundDesc">Auto-adjust noise control to your surroundings</div>
               </div>
-              <label class="switch">
+              <label class="switch glass-proxy-source">
                 <input type="checkbox" id="tg-adaptive-sound" />
                 <span class="switch-slider"></span>
               </label>
+              <div data-glass-mount="effect-tg-adaptive-sound"></div>
             </div>
           </div>
 
@@ -356,10 +370,11 @@
                 <div class="effect-name" data-i18n="effects.autoAnswer">Auto answer</div>
                 <div class="effect-desc" data-i18n="effects.autoAnswerDesc">Answer calls when you put a bud in your ear</div>
               </div>
-              <label class="switch">
+              <label class="switch glass-proxy-source">
                 <input type="checkbox" id="tg-auto-answer" />
                 <span class="switch-slider"></span>
               </label>
+              <div data-glass-mount="effect-tg-auto-answer"></div>
             </div>
           </div>
 
@@ -370,10 +385,11 @@
                 <div class="effect-name" data-i18n="effects.adaptiveAnc">Adaptive ANC</div>
                 <div class="effect-desc" data-i18n="effects.adaptiveAncDesc">Noise cancelling that adapts to your ear fit</div>
               </div>
-              <label class="switch">
+              <label class="switch glass-proxy-source">
                 <input type="checkbox" id="tg-adaptive-anc" />
                 <span class="switch-slider"></span>
               </label>
+              <div data-glass-mount="effect-tg-adaptive-anc"></div>
             </div>
           </div>
 
@@ -384,10 +400,11 @@
                 <div class="effect-name" data-i18n="effects.customizedAnc">Customized ANC</div>
                 <div class="effect-desc" data-i18n="effects.customizedAncDesc">Fine-tune noise cancelling to your hearing</div>
               </div>
-              <label class="switch">
+              <label class="switch glass-proxy-source">
                 <input type="checkbox" id="tg-customized-anc" />
                 <span class="switch-slider"></span>
               </label>
+              <div data-glass-mount="effect-tg-customized-anc"></div>
             </div>
           </div>
         </div>
