@@ -1301,12 +1301,14 @@ html[lang="zh-CN"] .effect-tile.unsupported .effect-name::after {
 }
 
 /* ================= Main tray panel (narrow fixed window) ================== */
+html:has(> body > .app),
 body:has(> .app) {
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
+html:has(> body > .app)::-webkit-scrollbar,
 body:has(> .app)::-webkit-scrollbar {
   width: 0;
   height: 0;
