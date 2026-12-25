@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{
-    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State,
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, PhysicalSize, State,
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
@@ -17,6 +17,10 @@ use tauri::{
 /// Tray-click toggling vs. focus-loss auto-hide race: remember when the
 /// popup hid itself so the same click does not immediately reopen it.
 static LAST_POPUP_HIDE: Mutex<Option<Instant>> = Mutex::new(None);
+/// Main tray panel auto-hide vs. tray left-click toggle race guard.
+static LAST_MAIN_HIDE: Mutex<Option<Instant>> = Mutex::new(None);
+/// Tracks whether the main window is anchored as the bottom-right tray panel.
+static TRAY_PANEL_OPEN: AtomicBool = AtomicBool::new(false);
 /// Active UI language flag for tray menu & tooltip localization.
 static IS_ZH: AtomicBool = AtomicBool::new(false);
 
@@ -160,8 +164,44 @@ fn app_version() -> String {
     env!("CARGO_PKG_VERSION").to_string()
 }
 
+fn position_main_near_tray(window: &tauri::WebviewWindow) {
+    let scale = window.scale_factor().unwrap_or(1.0);
+    let logical = LogicalSize::new(360.0, 720.0);
+    let _ = window.set_size(logical);
+    let size = window.outer_size().unwrap_or_else(|_| PhysicalSize::new(
+        (360.0 * scale).round() as u32,
+        (720.0 * scale).round() as u32,
+    ));
+
+    let monitor = window
+        .cursor_position()
+        .ok()
+        .and_then(|pos| window.monitor_from_point(pos.x as f64, pos.y as f64).ok().flatten())
+        .or_else(|| window.current_monitor().ok().flatten())
+        .or_else(|| window.primary_monitor().ok().flatten());
+
+    if let Some(monitor) = monitor {
+        let area = monitor.work_area();
+        let left = area.position.x;
+        let top = area.position.y;
+        let right = left + area.size.width as i32;
+        let bottom = top + area.size.height as i32;
+        let margin = (12.0 * scale).round() as i32;
+
+        let mut x = right - size.width as i32 - margin;
+        let mut y = bottom - size.height as i32 - margin;
+        if y < top {
+            y = top + margin;
+        }
+        x = x.max(left + margin);
+        let _ = window.set_position(PhysicalPosition::new(x, y));
+    }
+}
+
 fn show_main_window_inner(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
+        position_main_near_tray(&window);
+        TRAY_PANEL_OPEN.store(true, Ordering::Relaxed);
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
@@ -183,50 +223,24 @@ fn hide_popup(app: AppHandle) {
     }
 }
 
-/// Show/hide the quick-controls flyout anchored near the tray icon.
-fn toggle_popup(app: &AppHandle, cursor: PhysicalPosition<f64>) {
-    let Some(popup) = app.get_webview_window("popup") else {
+fn toggle_main_panel(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
         return;
     };
 
-    let recently_hidden = LAST_POPUP_HIDE
+    let recently_hidden = LAST_MAIN_HIDE
         .lock()
         .ok()
         .and_then(|value| *value)
         .is_some_and(|at| at.elapsed() < Duration::from_millis(300));
 
-    if popup.is_visible().unwrap_or(false) || recently_hidden {
-        let _ = popup.hide();
+    if (window.is_visible().unwrap_or(false) && TRAY_PANEL_OPEN.load(Ordering::Relaxed)) || recently_hidden {
+        let _ = window.hide();
+        TRAY_PANEL_OPEN.store(false, Ordering::Relaxed);
         return;
     }
 
-    let size = popup.outer_size().unwrap_or(PhysicalSize::new(340, 400));
-    let mut x = cursor.x - size.width as f64 / 2.0;
-    let mut y = cursor.y - size.height as f64 - 12.0;
-
-    let monitor = popup
-        .current_monitor()
-        .ok()
-        .flatten()
-        .or_else(|| popup.primary_monitor().ok().flatten());
-
-    if let Some(monitor) = monitor {
-        let area = monitor.work_area();
-        let left = area.position.x as f64;
-        let top = area.position.y as f64;
-        let right = left + area.size.width as f64;
-        let bottom = top + area.size.height as f64;
-        if y < top {
-            // Taskbar at the top: open below the icon instead.
-            y = cursor.y + 12.0;
-        }
-        x = x.clamp(left, (right - size.width as f64).max(left));
-        y = y.clamp(top, (bottom - size.height as f64).max(top));
-    }
-
-    let _ = popup.set_position(PhysicalPosition::new(x.round() as i32, y.round() as i32));
-    let _ = popup.show();
-    let _ = popup.set_focus();
+    show_main_window_inner(app);
 }
 
 fn build_tray_menu(app: &AppHandle, is_zh: bool) -> tauri::Result<Menu<tauri::Wry>> {
@@ -396,7 +410,8 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
                 ..
             } = event
             {
-                toggle_popup(tray.app_handle(), position);
+                let _ = position;
+                toggle_main_panel(tray.app_handle());
             }
         })
         .build(app)?;
@@ -457,6 +472,8 @@ pub fn run() {
             // to the tray without flashing the main window.
             if !std::env::args().any(|arg| arg == "--minimized") {
                 if let Some(main) = app.get_webview_window("main") {
+                    position_main_near_tray(&main);
+                    TRAY_PANEL_OPEN.store(true, Ordering::Relaxed);
                     main.show()?;
                 }
             }
@@ -470,13 +487,32 @@ pub fn run() {
             // Close-to-tray: closing a window keeps the app running.
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 let _ = window.hide();
+                if window.label() == "main" {
+                    TRAY_PANEL_OPEN.store(false, Ordering::Relaxed);
+                }
                 api.prevent_close();
+            }
+            // Keep the tray panel docked to the bottom-right corner unless the user moves it away.
+            tauri::WindowEvent::Moved(_) => {
+                if window.label() == "main" {
+                    TRAY_PANEL_OPEN.store(false, Ordering::Relaxed);
+                }
             }
             // The quick-controls flyout closes when it loses focus.
             tauri::WindowEvent::Focused(false) if window.label() == "popup" => {
                 let _ = window.hide();
                 if let Ok(mut last) = LAST_POPUP_HIDE.lock() {
                     *last = Some(Instant::now());
+                }
+            }
+            // Main tray panel also hides on focus loss, like a flyout.
+            tauri::WindowEvent::Focused(false) if window.label() == "main" => {
+                if TRAY_PANEL_OPEN.load(Ordering::Relaxed) {
+                    let _ = window.hide();
+                    TRAY_PANEL_OPEN.store(false, Ordering::Relaxed);
+                    if let Ok(mut last) = LAST_MAIN_HIDE.lock() {
+                        *last = Some(Instant::now());
+                    }
                 }
             }
             _ => {}

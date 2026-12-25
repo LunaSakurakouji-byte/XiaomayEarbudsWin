@@ -1300,17 +1300,92 @@ html[lang="zh-CN"] .effect-tile.unsupported .effect-name::after {
   }
 }
 
-/* ==================== Bottom-left settings FAB =================== */
-.app {
-  padding-bottom: 72px;
+/* ================= Main tray panel (narrow fixed window) ================== */
+body:has(> .app) {
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
-.settings-fab {
-  position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 20;
-  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.08);
+.app {
+  max-width: none;
+  margin: 0;
+  padding: 12px 14px 24px;
+}
+
+.app .header {
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.app .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app .settings-top-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+}
+
+.app .content-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.app .device-summary-titles {
+  margin-bottom: 8px;
+}
+
+.app .header-titles h1 {
+  font-size: 20px;
+}
+
+.app .hero-card {
+  padding: 12px 14px 12px;
+  margin-bottom: 12px;
+}
+
+.app .buds-art {
+  width: 132px;
+}
+
+.app .hero-status {
+  margin-top: 4px;
+}
+
+.app .battery-pill,
+.app .anc-card,
+.app .list-card {
+  margin-bottom: 12px;
+}
+
+.app .eq-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app .eq-presets-page .chip {
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+.app .eq-bands {
+  gap: 4px;
+}
+
+.app .gesture-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app .effects-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.app .picker-empty {
+  padding: 72px 16px;
 }
 
 .settings-modal-row {

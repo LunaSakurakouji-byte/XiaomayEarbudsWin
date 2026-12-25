@@ -1,11 +1,11 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, RefreshCwIcon } from "@hugeicons/core-free-icons";
+import { Add01Icon } from "@hugeicons/core-free-icons";
 
 import "./index.css";
 import "./glass-local.css";
-import { GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 
 type AncMode = "0" | "1" | "2";
 
@@ -111,45 +111,6 @@ function AncTabsGlassMount() {
   );
 }
 
-function DemoCardGlassMount() {
-  const [lastAction, setLastAction] = useState("");
-
-  return (
-    <div className="glass-scope">
-      <GlassCard surface="frosted" tintColor="#ffffff80" className="glass-demo-card w-full p-5" role="group" aria-label="Liquid Glass 定制说明">
-        <div className="glass-demo-copy">
-          <p className="glass-demo-title">Liquid Glass 局部接入（React + WebGL2）</p>
-          <p className="glass-demo-line">
-            <strong>改文字：</strong>直接改 <code>GlassButton</code> / <code>GlassTabs</code> 的 <code>children</code>、<code>options.label</code> 或卡片内容；<code>GlassCard</code> 仅包裹内容。
-          </p>
-          <p className="glass-demo-line">
-            <strong>改颜色：</strong>用 <code>material=&quot;tinted&quot;</code> + <code>className=&quot;bg-sky-500 text-white&quot;</code>，或 <code>tintColor</code> / <code>--glass-tint</code> 调整清透玻璃色调。
-          </p>
-          <p className="glass-demo-line">
-            <strong>改回调：</strong>按钮用 <code>onClick</code>，选项卡用 <code>value</code> + <code>onValueChange</code>；当前均桥接到原 DOM 元素 <code>.click()</code>，不改动 <code>main.ts</code> 业务逻辑。
-          </p>
-          <div className="glass-demo-actions">
-            <GlassButton
-              size="md"
-              material="tinted"
-              className="bg-indigo-500 text-white"
-              icon={<HugeiconsIcon icon={RefreshCwIcon} />}
-              iconPosition="start"
-              onClick={() => {
-                document.getElementById("check-update-row")?.click();
-                setLastAction("已触发原「检查更新」按钮 click()");
-              }}
-            >
-              玻璃按钮示例（检查更新）
-            </GlassButton>
-            {lastAction && <span className="glass-demo-feedback">{lastAction}</span>}
-          </div>
-        </div>
-      </GlassCard>
-    </div>
-  );
-}
-
 function mountPoint(name: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-glass-mount="${name}"]`);
 }
@@ -168,15 +129,6 @@ if (ancPoint) {
   createRoot(ancPoint).render(
     <StrictMode>
       <AncTabsGlassMount />
-    </StrictMode>,
-  );
-}
-
-const demoCardPoint = mountPoint("demo-card");
-if (demoCardPoint) {
-  createRoot(demoCardPoint).render(
-    <StrictMode>
-      <DemoCardGlassMount />
     </StrictMode>,
   );
 }

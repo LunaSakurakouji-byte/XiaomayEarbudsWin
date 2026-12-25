@@ -15,11 +15,12 @@
       {
         "label": "main",
         "title": "Xiaomi Earbuds",
-        "width": 780,
-        "height": 640,
-        "minWidth": 640,
-        "minHeight": 520,
-        "center": true,
+        "width": 360,
+        "height": 720,
+        "minWidth": 360,
+        "minHeight": 720,
+        "resizable": false,
+        "center": false,
         "visible": false
       },
       {
