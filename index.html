@@ -11,26 +11,6 @@
 
   <body>
     <div class="app">
-      <!-- ======================= Header ======================= -->
-      <header class="header">
-        <div class="header-actions">
-          <button id="scan-btn" class="icon-btn glass-proxy-source" title="Add a device" data-i18n-title="action.addDevice">
-            <i data-lucide="plus"></i>
-          </button>
-          <div data-glass-mount="header-actions"></div>
-          <button
-            id="settings-btn"
-            class="icon-btn settings-top-btn"
-            title="Settings"
-            data-i18n-title="action.settings"
-            aria-label="Settings"
-            data-i18n-aria-label="action.settings"
-          >
-            <i data-lucide="settings"></i>
-          </button>
-        </div>
-      </header>
-
       <div id="update-banner" class="update-banner hidden" aria-live="polite">
         <span class="update-banner-icon"><i data-lucide="download"></i></span>
         <div class="update-banner-copy">
@@ -55,10 +35,28 @@
         <div class="content-grid">
           <!-- Narrow column: title + device hero above battery -->
           <div class="stack">
-            <div class="header-titles device-summary-titles">
-              <h1 id="device-name">Xiaomi Earbuds</h1>
-              <span id="subtitle-text" class="subtitle" data-i18n="app.subtitle">Manage your earphones</span>
-            </div>
+            <header class="header device-topbar">
+              <div class="header-titles device-summary-titles">
+                <h1 id="device-name">Xiaomi Earbuds</h1>
+                <span id="subtitle-text" class="subtitle" data-i18n="app.subtitle">Manage your earphones</span>
+              </div>
+              <div class="header-actions">
+                <button id="scan-btn" class="icon-btn glass-proxy-source" title="Add a device" data-i18n-title="action.addDevice">
+                  <i data-lucide="plus"></i>
+                </button>
+                <div data-glass-mount="header-actions"></div>
+                <button
+                  id="settings-btn"
+                  class="icon-btn settings-top-btn"
+                  title="Settings"
+                  data-i18n-title="action.settings"
+                  aria-label="Settings"
+                  data-i18n-aria-label="action.settings"
+                >
+                  <i data-lucide="settings"></i>
+                </button>
+              </div>
+            </header>
 
             <section class="card hero-card">
               <div class="hero-art">

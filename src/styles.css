@@ -1307,9 +1307,16 @@ body:has(> .app) {
 }
 
 .app {
+  width: 100%;
   max-width: none;
   margin: 0;
   padding: 12px 14px 24px;
+  overflow-x: hidden;
+}
+
+.app .stack,
+.app .content-grid {
+  width: 100%;
 }
 
 .app .header {
@@ -1317,10 +1324,18 @@ body:has(> .app) {
   margin-bottom: 8px;
 }
 
+.app .device-topbar {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
 .app .header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .app .settings-top-btn {
@@ -1336,14 +1351,19 @@ body:has(> .app) {
 }
 
 .app .device-summary-titles {
-  margin-bottom: 8px;
+  margin-bottom: 0;
+  min-width: 0;
 }
 
 .app .header-titles h1 {
   font-size: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .app .hero-card {
+  width: 100%;
   padding: 12px 14px 12px;
   margin-bottom: 12px;
 }
@@ -1354,6 +1374,12 @@ body:has(> .app) {
 
 .app .hero-status {
   margin-top: 4px;
+}
+
+.app .battery-pill,
+.app .anc-card,
+.app .list-card {
+  width: 100%;
 }
 
 .app .battery-pill,
