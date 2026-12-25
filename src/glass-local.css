@@ -35,3 +35,47 @@
   opacity: 0.45;
   pointer-events: none;
 }
+
+.app .eq-bands {
+  display: none;
+}
+
+.eq-glass-bands {
+  margin-top: 8px;
+}
+
+.eq-glass-bands .eq-slider-glass label + div,
+.eq-slider-glass label + div {
+  margin-top: 0;
+}
+
+.app .strength-row {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.app .strength-val {
+  display: none;
+}
+
+.range-glass-mount {
+  width: 100%;
+}
+
+.language-glass-mount {
+  flex: 1;
+  min-width: 0;
+  max-width: 190px;
+}
+
+.update-banner > .glass-scope {
+  flex-shrink: 0;
+}
+
+.device-item:has(.device-connect-glass):hover {
+  background: transparent;
+}
+
+.device-connect-glass {
+  flex-shrink: 0;
+}

@@ -17,10 +17,11 @@
           <strong data-i18n="update.available">Update available</strong>
           <span id="update-banner-version"></span>
         </div>
-        <button id="update-download" class="update-download" data-i18n="action.install">Install</button>
+        <button id="update-download" class="update-download glass-proxy-source" data-i18n="action.install">Install</button>
+        <div data-glass-mount="update-download"></div>
         <button
           id="update-dismiss"
-          class="update-dismiss"
+          class="update-dismiss glass-proxy-source"
           title="Dismiss"
           data-i18n-title="action.dismiss"
           aria-label="Dismiss update"
@@ -28,6 +29,7 @@
         >
           <i data-lucide="x"></i>
         </button>
+        <div data-glass-mount="update-dismiss"></div>
       </div>
 
       <!-- ================ Page: Dashboard ===================== -->
@@ -47,7 +49,7 @@
                 <div data-glass-mount="header-actions"></div>
                 <button
                   id="settings-btn"
-                  class="icon-btn settings-top-btn"
+                  class="icon-btn settings-top-btn glass-proxy-source"
                   title="Settings"
                   data-i18n-title="action.settings"
                   aria-label="Settings"
@@ -55,6 +57,7 @@
                 >
                   <i data-lucide="settings"></i>
                 </button>
+                <div data-glass-mount="settings-btn"></div>
               </div>
             </header>
 
@@ -193,6 +196,7 @@
                 <polyline id="eq-preview-line" points="" class="eq-preview-line" />
               </svg>
               <div class="eq-bands" id="eq-bands"></div>
+              <div class="eq-glass-bands" id="eq-glass-bands" data-glass-mount="eq-bands"></div>
               <div class="eq-scale">
                 <span>-6 dB</span><span>0</span><span>+6 dB</span>
               </div>
@@ -413,12 +417,14 @@
           <div class="card-title" data-i18n="effects.strengthTitle">Effect strength</div>
           <div class="strength-row">
             <span class="strength-label" data-i18n="effects.strengthAnc">Noise cancelling</span>
-            <input type="range" id="strength-anc" min="0" max="3" step="1" />
+            <input type="range" id="strength-anc" class="glass-proxy-source" min="0" max="3" step="1" />
+            <div class="range-glass-mount" data-glass-mount="strength-anc"></div>
             <span class="strength-val" id="strength-anc-val">–</span>
           </div>
           <div class="strength-row">
             <span class="strength-label" data-i18n="effects.strengthTransparency">Transparency</span>
-            <input type="range" id="strength-transparency" min="0" max="3" step="1" />
+            <input type="range" id="strength-transparency" class="glass-proxy-source" min="0" max="3" step="1" />
+            <div class="range-glass-mount" data-glass-mount="strength-transparency"></div>
             <span class="strength-val" id="strength-transparency-val">–</span>
           </div>
         </section>
@@ -433,9 +439,10 @@
             Open your buds' lid and make sure they're powered on and within
             range, then add them below.
           </p>
-          <button id="empty-scan-btn" class="primary-btn">
+          <button id="empty-scan-btn" class="primary-btn glass-proxy-source">
             <i data-lucide="plus"></i> <span data-i18n="action.connectDevice">Connect a device</span>
           </button>
+          <div data-glass-mount="empty-scan-btn"></div>
         </div>
       </main>
 
@@ -448,9 +455,10 @@
       <div class="overlay-card card">
         <div class="overlay-head">
           <div class="card-title" data-i18n="action.addDevice">Add a device</div>
-          <button id="picker-close" class="icon-btn small" title="Close" data-i18n-title="action.close">
+          <button id="picker-close" class="icon-btn small glass-proxy-source" title="Close" data-i18n-title="action.close">
             <i data-lucide="x"></i>
           </button>
+          <div data-glass-mount="picker-close"></div>
         </div>
         <div id="device-list">
           <div class="picker-hint" data-i18n="status.scanning">Scanning…</div>
@@ -468,20 +476,22 @@
       <div class="overlay-card card">
         <div class="overlay-head">
           <div class="card-title" data-i18n="action.settings">Settings</div>
-          <button id="settings-close" class="icon-btn small" title="Close" data-i18n-title="action.close">
+          <button id="settings-close" class="icon-btn small glass-proxy-source" title="Close" data-i18n-title="action.close">
             <i data-lucide="x"></i>
           </button>
+          <div data-glass-mount="settings-close"></div>
         </div>
         <div class="settings-modal-row">
           <div>
             <div class="settings-modal-label" data-i18n="setting.language">Language</div>
             <div class="settings-modal-desc" data-i18n="setting.languageDesc">Choose the display language</div>
           </div>
-          <select id="language-select" class="gesture-select settings-select" aria-label="Language" data-i18n-aria-label="setting.language">
+          <select id="language-select" class="gesture-select settings-select glass-proxy-source" aria-label="Language" data-i18n-aria-label="setting.language">
             <option value="system" data-i18n="setting.langSystem">Follow system</option>
             <option value="zh-CN" data-i18n="setting.langZh">简体中文</option>
             <option value="en" data-i18n="setting.langEn">English</option>
           </select>
+          <div class="language-glass-mount" data-glass-mount="language-select"></div>
         </div>
         <p class="overlay-foot" data-i18n="setting.settingsFoot">
           Language changes apply immediately across all windows and the system tray.

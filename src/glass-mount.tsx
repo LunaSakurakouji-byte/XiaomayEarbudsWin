@@ -1,14 +1,22 @@
 import { StrictMode, useEffect, useRef, useState, type ReactElement } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
 import { listen } from "@tauri-apps/api/event";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, ArrowLeft02Icon } from "@hugeicons/core-free-icons";
+import {
+  Add01Icon,
+  ArrowLeft02Icon,
+  Cancel01Icon,
+  Download01Icon,
+  Settings01Icon,
+} from "@hugeicons/core-free-icons";
 
 import "./index.css";
 import "./glass-local.css";
 import { GlassButton, GlassSelect, GlassTabs } from "@/components/liquid-glass";
 import { GlassLayer } from "@/components/liquid-glass/glass-layer";
 import { GlassLens } from "@/components/liquid-glass/glass-lens";
+import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { t } from "./i18n";
 
 type AncMode = "0" | "1" | "2";
@@ -351,30 +359,20 @@ function GestureSelectGlassMount({ selector }: { selector: string }) {
 
 function EffectToggleGlassMount({ inputId }: { inputId: string }) {
   const [state, setState] = useState({ checked: false, disabled: false });
-  const [texts, setTexts] = useState<[string, string]>([t("anc.off"), t("eq.code")]);
-  const [groupLabel, setGroupLabel] = useState(inputId);
 
   useEffect(() => {
     const input = document.getElementById(inputId) as HTMLInputElement | null;
     if (!input) return;
-    let current = { checked: input.checked, disabled: input.disabled };
 
     const sync = () => {
-      const zh = document.documentElement.lang === "zh-CN";
-      setTexts([t("anc.off"), zh ? "开启" : "On"]);
-      const name = input.closest(".effect-tile")?.querySelector(".effect-name")?.textContent;
-      if (name) setGroupLabel(name);
-      current = { checked: input.checked, disabled: input.disabled };
-      setState(current);
+      setState((prev) => (prev.checked === input.checked && prev.disabled === input.disabled ? prev : { checked: input.checked, disabled: input.disabled }));
     };
     sync();
     const observer = new MutationObserver(sync);
     observer.observe(input, { attributes: true, attributeFilter: ["disabled"] });
     input.addEventListener("change", sync);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-    const timer = window.setInterval(() => {
-      if (input.checked !== current.checked || input.disabled !== current.disabled) sync();
-    }, 600);
+    const timer = window.setInterval(sync, 800);
     return () => {
       observer.disconnect();
       input.removeEventListener("change", sync);
@@ -383,21 +381,15 @@ function EffectToggleGlassMount({ inputId }: { inputId: string }) {
   }, [inputId]);
 
   return (
-    <div className="glass-scope glass-effect-switch shrink-0" data-disabled={state.disabled || undefined}>
-      <GlassTabs
-        aria-label={groupLabel}
-        size="md"
-        value={state.checked ? "1" : "0"}
-        options={[
-          { value: "0", label: texts[0] },
-          { value: "1", label: texts[1] },
-        ]}
-        onValueChange={(next) => {
+    <div className="glass-scope glass-effect-switch shrink-0">
+      <Switch
+        label=""
+        size="sm"
+        checked={state.checked}
+        disabled={state.disabled}
+        onChange={() => {
           const input = document.getElementById(inputId) as HTMLInputElement | null;
-          if (!input || input.disabled) return;
-          const targetChecked = next === "1";
-          setState((prev) => ({ ...prev, checked: targetChecked }));
-          if (input.checked !== targetChecked) input.click();
+          if (input && !input.disabled) input.click();
         }}
       />
     </div>
@@ -465,3 +457,367 @@ for (const id of ["view-eq", "view-gestures", "view-effects"]) {
   if (view) subPageObserver.observe(view, { attributes: true, attributeFilter: ["class"] });
 }
 syncSubPageMounts();
+
+function GlassButtonProxy({
+  target,
+  label,
+  icon,
+  className = "",
+  size = "md",
+  material = "clear",
+}: {
+  target: HTMLButtonElement;
+  label: string;
+  icon?: ReactElement;
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  material?: "clear" | "tinted";
+}) {
+  return (
+    <div className="glass-scope w-full">
+      <GlassButton
+        size={size}
+        material={material}
+        className={className}
+        icon={icon}
+        iconPosition={icon ? "start" : undefined}
+        aria-label={label}
+        title={target.title}
+        disabled={target.disabled}
+        onClick={() => target.click()}
+      >
+        {label}
+      </GlassButton>
+    </div>
+  );
+}
+
+function SimpleButtonGlassMount({ selector, icon, tinted = false }: { selector: string; icon?: ReactElement; tinted?: boolean }) {
+  const [snapshot, setSnapshot] = useState({ label: "", disabled: false });
+
+  useEffect(() => {
+    const target = document.querySelector<HTMLButtonElement>(selector);
+    if (!target) return;
+    const sync = () => {
+      setSnapshot((prev) => {
+        const label = target.textContent?.trim() || target.title || "";
+        return prev.label === label && prev.disabled === target.disabled ? prev : { label, disabled: target.disabled };
+      });
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(target, {
+      attributes: true,
+      attributeFilter: ["disabled", "title"],
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    return () => observer.disconnect();
+  }, [selector]);
+
+  return <SimpleButtonInner selector={selector} snapshot={snapshot} icon={icon} tinted={tinted} />;
+}
+
+function SimpleButtonInner({
+  selector,
+  snapshot,
+  icon,
+  tinted,
+}: {
+  selector: string;
+  snapshot: { label: string; disabled: boolean };
+  icon?: ReactElement;
+  tinted: boolean;
+}) {
+  const target = document.querySelector<HTMLButtonElement>(selector);
+  if (!target) return null;
+  return (
+    <GlassButtonProxy
+      target={target}
+      label={snapshot.label}
+      icon={icon}
+      size="md"
+      material={tinted ? "tinted" : "clear"}
+      className={tinted ? "bg-sky-500 text-white" : "w-full justify-start bg-white/50 text-neutral-900"}
+    />
+  );
+}
+
+function IconButtonGlassMount({ selector, icon }: { selector: string; icon: ReactElement }) {
+  const [label, setLabel] = useState("");
+  useEffect(() => {
+    const target = document.querySelector<HTMLButtonElement>(selector);
+    if (!target) return;
+    const sync = () => setLabel(target.title || target.getAttribute("aria-label") || "");
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(target, { attributes: true, attributeFilter: ["title", "aria-label"] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    return () => observer.disconnect();
+  }, [selector]);
+  const target = document.querySelector<HTMLButtonElement>(selector);
+  if (!target) return null;
+  return (
+    <div className="glass-scope">
+      <GlassButton
+        size="md"
+        material="clear"
+        className="w-10 !px-0"
+        icon={icon}
+        aria-label={label}
+        title={label}
+        onClick={() => target.click()}
+      />
+    </div>
+  );
+}
+
+function LanguageSelectGlassMount() {
+  const selector = "#language-select";
+  const [snapshot, setSnapshot] = useState({ value: "system", options: [] as { value: string; label: string }[] });
+
+  useEffect(() => {
+    const source = document.querySelector<HTMLSelectElement>(selector);
+    if (!source) return;
+    const sync = () => {
+      const options = Array.from(source.options).map((opt) => ({ value: opt.value, label: opt.textContent ?? opt.value }));
+      setSnapshot((prev) => {
+        const same =
+          prev.value === source.value &&
+          prev.options.length === options.length &&
+          prev.options.every((o, i) => o.value === options[i]?.value && o.label === options[i]?.label);
+        return same ? prev : { value: source.value, options };
+      });
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(source, { childList: true, characterData: true, subtree: true });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    const timer = window.setInterval(sync, 600);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  return (
+    <div className="glass-scope w-full">
+      <GlassSelect
+        label={<span className="sr-only">{t("setting.language")}</span>}
+        className="!w-full [&>label]:sr-only"
+        value={snapshot.value}
+        options={snapshot.options}
+        onValueChange={(next) => {
+          const source = document.querySelector<HTMLSelectElement>(selector);
+          if (!source || next === null) return;
+          source.value = next;
+          source.dispatchEvent(new Event("change", { bubbles: true }));
+        }}
+      />
+    </div>
+  );
+}
+
+function HorizontalRangeGlassMount({ inputId, compact = false }: { inputId: string; compact?: boolean }) {
+  const [snapshot, setSnapshot] = useState({ value: 0, disabled: false });
+
+  useEffect(() => {
+    const input = document.getElementById(inputId) as HTMLInputElement | null;
+    if (!input) return;
+    const sync = () => {
+      setSnapshot((prev) => {
+        const value = Number(input.value || 0);
+        return prev.value === value && prev.disabled === input.disabled ? prev : { value, disabled: input.disabled };
+      });
+    };
+    sync();
+    input.addEventListener("input", sync);
+    input.addEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(input, { attributes: true, attributeFilter: ["disabled", "value"] });
+    const timer = window.setInterval(sync, 800);
+    return () => {
+      input.removeEventListener("input", sync);
+      input.removeEventListener("change", sync);
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, [inputId]);
+
+  const input = document.getElementById(inputId) as HTMLInputElement | null;
+  if (!input) return null;
+
+  return (
+    <div className={`glass-scope w-full ${compact ? "eq-slider-glass" : ""}`}>
+      <RangeSlider
+        value={snapshot.value}
+        min={Number(input.min || 0)}
+        max={Number(input.max || 100)}
+        step={Number(input.step || 1)}
+        size={compact ? "sm" : "md"}
+        label={compact ? "" : undefined}
+        showValue={false}
+        restFrost={0}
+        onChange={(next) => {
+          if (input.disabled) return;
+          input.value = String(next);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        }}
+      />
+    </div>
+  );
+}
+
+const EQ_BAND_HZ = [62, 125, 250, 500, 1000, 2000, 4000, 8000, 12000, 16000];
+
+function EqBandsGlassMount() {
+  return (
+    <div className="flex w-full flex-col gap-1">
+      {EQ_BAND_HZ.map((hz, index) => {
+        const freqLabel = hz >= 1000 ? `${hz / 1000}kHz` : `${hz}Hz`;
+        return (
+          <div key={hz} className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2">
+            <span className="text-[11px] font-semibold text-neutral-500">{freqLabel}</span>
+            <EqBandSlider index={index} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function EqBandSlider({ index }: { index: number }) {
+  const selector = `input[data-band="${index}"]`;
+  const [snapshot, setSnapshot] = useState({ value: 0, disabled: false });
+
+  useEffect(() => {
+    const input = document.querySelector<HTMLInputElement>(selector);
+    if (!input) return;
+    const sync = () => {
+      setSnapshot((prev) => {
+        const value = Number(input.value || 0);
+        return prev.value === value && prev.disabled === input.disabled ? prev : { value, disabled: input.disabled };
+      });
+    };
+    sync();
+    input.addEventListener("input", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(input, { attributes: true, attributeFilter: ["disabled", "value"] });
+    const timer = window.setInterval(sync, 1000);
+    return () => {
+      input.removeEventListener("input", sync);
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, [index, selector]);
+
+  return (
+    <div className="glass-scope eq-slider-glass w-full">
+      <RangeSlider
+        value={snapshot.value}
+        min={-6}
+        max={6}
+        step={1}
+        size="sm"
+        label=""
+        showValue={true}
+        restFrost={0}
+        onChange={(next) => {
+          const input = document.querySelector<HTMLInputElement>(selector);
+          if (!input || input.disabled) return;
+          input.value = String(next);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        }}
+      />
+    </div>
+  );
+}
+
+function mountStaticControl(selector: string, element: ReactElement) {
+  const point = document.querySelector<HTMLElement>(selector);
+  if (!point) return;
+  createRoot(point).render(<StrictMode>{element}</StrictMode>);
+}
+
+mountStaticControl('[data-glass-mount="settings-btn"]', <IconButtonGlassMount selector="#settings-btn" icon={<HugeiconsIcon icon={Settings01Icon} />} />);
+mountStaticControl('[data-glass-mount="picker-close"]', <IconButtonGlassMount selector="#picker-close" icon={<HugeiconsIcon icon={Cancel01Icon} />} />);
+mountStaticControl('[data-glass-mount="settings-close"]', <IconButtonGlassMount selector="#settings-close" icon={<HugeiconsIcon icon={Cancel01Icon} />} />);
+mountStaticControl('[data-glass-mount="update-dismiss"]', <IconButtonGlassMount selector="#update-dismiss" icon={<HugeiconsIcon icon={Cancel01Icon} />} />);
+mountStaticControl('[data-glass-mount="update-download"]', <SimpleButtonGlassMount selector="#update-download" icon={<HugeiconsIcon icon={Download01Icon} />} tinted />);
+mountStaticControl('[data-glass-mount="empty-scan-btn"]', <SimpleButtonGlassMount selector="#empty-scan-btn" icon={<HugeiconsIcon icon={Add01Icon} />} tinted />);
+mountStaticControl('[data-glass-mount="language-select"]', <LanguageSelectGlassMount />);
+mountStaticControl('[data-glass-mount="strength-anc"]', <HorizontalRangeGlassMount inputId="strength-anc" />);
+mountStaticControl('[data-glass-mount="strength-transparency"]', <HorizontalRangeGlassMount inputId="strength-transparency" />);
+
+const eqBandsPoint = mountPoint("eq-bands");
+if (eqBandsPoint) {
+  createRoot(eqBandsPoint).render(
+    <StrictMode>
+      <EqBandsGlassMount />
+    </StrictMode>,
+  );
+}
+
+const deviceList = document.getElementById("device-list");
+const deviceConnectRoots = new Map<HTMLButtonElement, Root>();
+function syncDeviceConnectButtons() {
+  if (!deviceList) return;
+  const buttons = new Set(Array.from(deviceList.querySelectorAll<HTMLButtonElement>(".connect-btn")));
+  for (const [btn, root] of deviceConnectRoots) {
+    if (!buttons.has(btn)) {
+      deviceConnectRoots.delete(btn);
+      window.setTimeout(() => root.unmount(), 0);
+    }
+  }
+  for (const btn of buttons) {
+    if (btn.classList.contains("glass-proxy-source")) continue;
+    btn.classList.add("glass-proxy-source");
+    const mount = document.createElement("div");
+    mount.className = "device-connect-glass";
+    btn.insertAdjacentElement("afterend", mount);
+    const root = createRoot(mount);
+    const label = btn.textContent?.trim() || "Connect";
+    root.render(
+      <StrictMode>
+        <ConnectProxy target={btn} fallbackLabel={label} />
+      </StrictMode>,
+    );
+    deviceConnectRoots.set(btn, root);
+  }
+}
+
+function ConnectProxy({ target, fallbackLabel }: { target: HTMLButtonElement; fallbackLabel: string }) {
+  const [snapshot, setSnapshot] = useState({ label: target.textContent?.trim() || fallbackLabel, disabled: target.disabled });
+  useEffect(() => {
+    const sync = () => {
+      setSnapshot((prev) => {
+        const label = target.textContent?.trim() || fallbackLabel;
+        return prev.label === label && prev.disabled === target.disabled ? prev : { label, disabled: target.disabled };
+      });
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(target, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
+    return () => observer.disconnect();
+  }, [target, fallbackLabel]);
+  return (
+    <div className="glass-scope shrink-0">
+      <GlassButton
+        size="sm"
+        material="tinted"
+        className="bg-sky-500 text-white"
+        disabled={snapshot.disabled}
+        onClick={() => target.click()}
+      >
+        {snapshot.label}
+      </GlassButton>
+    </div>
+  );
+}
+
+if (deviceList) {
+  new MutationObserver(syncDeviceConnectButtons).observe(deviceList, { childList: true, subtree: true });
+}
