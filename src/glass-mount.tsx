@@ -1,5 +1,6 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { listen } from "@tauri-apps/api/event";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 
@@ -53,8 +54,18 @@ function HeaderGlassMount() {
 
 function AncTabsGlassMount() {
   const [value, setValue] = useState<AncMode>("0");
+  const valueRef = useRef<AncMode>("0");
+  const pendingRef = useRef<{ target: AncMode; until: number } | null>(null);
   const [labels, setLabels] = useState<[string, string, string]>(["关闭", "降噪", "通透"]);
   const [groupLabel, setGroupLabel] = useState("降噪控制");
+  const syncRef = useRef<() => void>(() => {});
+
+  const updateValue = (next: AncMode) => {
+    if (valueRef.current !== next) {
+      valueRef.current = next;
+      setValue(next);
+    }
+  };
 
   useEffect(() => {
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".anc-btn[data-mode]"));
@@ -62,13 +73,38 @@ function AncTabsGlassMount() {
 
     const sync = () => {
       const active = buttons.find((btn) => btn.classList.contains("active"));
-      if (active && active.dataset.mode) setValue(active.dataset.mode as AncMode);
+      const domMode = active?.dataset.mode as AncMode | undefined;
+      const pending = pendingRef.current;
+      if (pending) {
+        if (Date.now() > pending.until) {
+          pendingRef.current = null;
+        }
+        updateValue(pending.target);
+      } else if (domMode && domMode !== valueRef.current) {
+        updateValue(domMode);
+      }
       const nextLabels = buttons.slice(0, 3).map((btn) => btn.querySelector(".anc-label")?.textContent ?? "") as [string, string, string];
       setLabels((prev) => (prev[0] === nextLabels[0] && prev[1] === nextLabels[1] && prev[2] === nextLabels[2] ? prev : nextLabels));
       const title = document.querySelector(".anc-card .card-title")?.textContent;
       if (title) setGroupLabel((prev) => (prev === title ? prev : title));
     };
     sync();
+    const timer = window.setInterval(() => {
+      if (pendingRef.current) sync();
+    }, 250);
+    syncRef.current = sync;
+
+    const unlisten = listen<{
+      event: string;
+      state?: { anc_mode: number | null };
+    }>("buds-event", (ev) => {
+      const pending = pendingRef.current;
+      if (!pending || ev.payload.event !== "state_updated") return;
+      if (ev.payload.state?.anc_mode === Number(pending.target)) {
+        pendingRef.current = null;
+        syncRef.current();
+      }
+    });
 
     const observer = new MutationObserver(sync);
     for (const btn of buttons) {
@@ -88,7 +124,11 @@ function AncTabsGlassMount() {
     if (cardTitle) {
       observer.observe(cardTitle, { childList: true, characterData: true, subtree: true });
     }
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+      void unlisten.then((fn) => fn());
+    };
   }, []);
 
   return (
@@ -98,6 +138,8 @@ function AncTabsGlassMount() {
         size="lg"
         value={value}
         onValueChange={(next) => {
+          pendingRef.current = { target: next as AncMode, until: Date.now() + 6000 };
+          updateValue(next as AncMode);
           const target = document.querySelector<HTMLButtonElement>(`.anc-btn[data-mode="${next}"]`);
           target?.click();
         }}
